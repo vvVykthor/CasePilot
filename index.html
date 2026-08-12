@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CasePilot — AI-Powered legal Small Claims Generator</title>
+  <meta name="description" content="Generate Romanian small claims complaints (Cerere de Valoare Redusă) in minutes using advanced AI document analysis.">
+  <link rel="stylesheet" href="style.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="nav-container">
+      <div class="logo" id="logo-btn">
+        <i data-lucide="scale"></i>
+        <span>CasePilot</span>
+        <span class="logo-badge">MVP</span>
+      </div>
+      
+      <!-- SPA Visual Progress Stepper -->
+      <div class="stepper" id="app-stepper">
+        <div class="step-dot active" title="Landing" data-step="1"></div>
+        <div class="step-dot" title="Upload Documents" data-step="2"></div>
+        <div class="step-dot" title="AI Analysis" data-step="3"></div>
+        <div class="step-dot" title="Structured Results" data-step="4"></div>
+        <div class="step-dot" title="Form Completion" data-step="5"></div>
+        <div class="step-dot" title="Document Preview" data-step="6"></div>
+        <div class="step-dot" title="Export & Download" data-step="7"></div>
+      </div>
+
+      <div class="nav-actions">
+        <div class="engine-badge" id="engine-status-badge" title="Setări Motor API (CVR Engine / Gemini)">
+          <i data-lucide="zap"></i> <span id="engine-badge-text">CVR Engine API</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="restart-nav-btn" style="display: none;">
+          <i data-lucide="refresh-cw"></i> Start New
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN SPA VIEWS -->
+  <main>
+    
+    <!-- VIEW 1: LANDING PAGE -->
+    <section id="landing-view" class="app-view active">
+      <div class="hero-section">
+        <div class="badge-pill">
+          <i data-lucide="sparkles"></i> Inteligență Artificială pentru Dreptul Românesc
+        </div>
+        <h1 class="hero-title">
+          Generați instant o <span>Cerere de Valoare Redusă</span> prin AI
+        </h1>
+        <p class="hero-description">
+          CasePilot analizează contractele, facturile și somațiile de plată pentru a redacta automat cererea de chemare în judecată în conformitate cu procedurile legale din România. Economisiți timp și costuri judiciare.
+        </p>
+        <div class="hero-ctas">
+          <button class="btn btn-primary btn-large" id="start-btn">
+            Începeți Analiza Documentelor <i data-lucide="arrow-right"></i>
+          </button>
+          <a href="#how-it-works" class="btn btn-secondary btn-large">
+            Cum funcționează?
+          </a>
+        </div>
+      </div>
+
+      <!-- Features grid -->
+      <div class="features-section">
+        <div class="section-header">
+          <h2>Tehnologie Avansată de Scanare Legală</h2>
+          <p>O suită completă de instrumente AI concepute pentru a automatiza documentația micilor litigii comerciale.</p>
+        </div>
+        <div class="features-grid">
+          <div class="card feature-card">
+            <i data-lucide="file-text"></i>
+            <h3 class="card-title">Procesare Documente</h3>
+            <p class="card-subtitle">Citiți fișiere PDF, imagini (PNG/JPG) sau documente Word. AI-ul extrage automat datele esențiale din facturi, contracte și extrase.</p>
+          </div>
+          <div class="card feature-card">
+            <i data-lucide="calendar"></i>
+            <h3 class="card-title">Cronologie Automată</h3>
+            <p class="card-subtitle">Sistemul detectează automat datele contractuale importante (semnare, scadență, depășire termen) și calculează penalitățile.</p>
+          </div>
+          <div class="card feature-card">
+            <i data-lucide="shield-check"></i>
+            <h3 class="card-title">Validare Legală</h3>
+            <p class="card-subtitle">Fiecare câmp extras este mapat direct pe formularul oficial prevăzut de Ordinul Ministerului Justiției din România.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- How it works timeline -->
+      <div class="how-it-works-section" id="how-it-works">
+        <div class="section-header">
+          <h2>Flux Simplu în 4 Pași</h2>
+          <p>De la documente brute la formularul gata de depus la judecătorie, în mai puțin de 5 minute.</p>
+        </div>
+        <div class="timeline-steps">
+          <div class="timeline-step">
+            <div class="step-number">1</div>
+            <h3>Încărcare Fișiere</h3>
+            <p>Adăugați contractul, facturile neachitate și dovada notificării pârâtului.</p>
+          </div>
+          <div class="timeline-step">
+            <div class="step-number">2</div>
+            <h3>Analiză AI</h3>
+            <p>Modelele noastre extrag părțile, sumele restante, termenele și clauzele penale.</p>
+          </div>
+          <div class="timeline-step">
+            <div class="step-number">3</div>
+            <h3>Editare și Completare</h3>
+            <p>Validați detaliile scanate și completați eventualele informații lipsă.</p>
+          </div>
+          <div class="timeline-step">
+            <div class="step-number">4</div>
+            <h3>Descărcare Formular</h3>
+            <p>Exportați documentul final editat în format PDF sau DOCX gata de semnat.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: UPLOAD PAGE -->
+    <section id="upload-view" class="app-view">
+      <div class="upload-container">
+        <div class="section-header">
+          <h2>Încărcați Documentele Cazului</h2>
+          <p>Trageți fișierele de care dispuneți în zona de mai jos pentru a începe analiza inteligentă.</p>
+        </div>
+
+        <div class="upload-area" id="drop-zone">
+          <div class="upload-icon-wrapper">
+            <i data-lucide="cloud-upload" style="width: 40px; height: 40px;"></i>
+          </div>
+          <div class="upload-text">
+            <h3>Trageți fișierele aici sau dați click</h3>
+            <p>Se acceptă PDF, DOCX, JPG, PNG de maxim 15MB per fișier.</p>
+          </div>
+          <button class="btn btn-secondary">Selectați Fișiere</button>
+          <input type="file" id="file-input" multiple style="display: none;" accept=".pdf,.docx,.png,.jpg,.jpeg">
+        </div>
+        <div class="file-specs">
+          Pentru rezultate optime, încărcați: (1) Contractul principal, (2) Facturile restante, (3) Notificarea de plată prealabilă (Somația).
+        </div>
+
+        <!-- Dynamic file list -->
+        <div class="file-list" id="file-list-container" style="display: none;">
+          <div class="file-list-title">
+            <span>Fișiere pregătite (<span id="file-count">0</span>)</span>
+            <button class="btn btn-text btn-sm" id="clear-files-btn">Șterge tot</button>
+          </div>
+          <div id="file-items-wrapper">
+            <!-- Simulated File Row Example -->
+          </div>
+        </div>
+
+        <div class="upload-actions">
+          <button class="btn btn-secondary" id="back-to-landing">
+            <i data-lucide="arrow-left"></i> Înapoi
+          </button>
+          <button class="btn btn-primary" id="analyze-docs-btn" disabled>
+            Analizează Documentele <i data-lucide="sparkles"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: AI PROCESSING PAGE -->
+    <section id="processing-view" class="app-view">
+      <div class="processing-container">
+        <div class="card processing-card">
+          <!-- Laser scan animation -->
+          <div class="scanner-wrapper">
+            <div class="scanner-box">
+              <i data-lucide="brain"></i>
+              <div class="scanner-laser"></div>
+            </div>
+            <div class="scanner-pulse"></div>
+          </div>
+
+          <div class="progress-pct" id="processing-percent">0%</div>
+          <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="processing-bar-fill"></div>
+          </div>
+          <div class="progress-label" id="processing-status-text">Pregătire documente...</div>
+
+          <div class="processing-steps" style="margin-top: 3rem;">
+            <div class="proc-step" id="step-upload">
+              <div class="proc-step-icon">1</div>
+              <span>Încărcare documente în cloud-ul securizat CasePilot</span>
+            </div>
+            <div class="proc-step" id="step-ocr">
+              <div class="proc-step-icon">2</div>
+              <span>Procesare OCR și extragere text brut</span>
+            </div>
+            <div class="proc-step" id="step-ner">
+              <div class="proc-step-icon">3</div>
+              <span>Identificare entități (Reclamant, Pârât, Adrese)</span>
+            </div>
+            <div class="proc-step" id="step-calc">
+              <div class="proc-step-icon">4</div>
+              <span>Corelare facturi și calcul sume / dobânzi legale</span>
+            </div>
+            <div class="proc-step" id="step-preview">
+              <div class="proc-step-icon">5</div>
+              <span>Generare model "Cerere de Valoare Redusă"</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: RESULTS PAGE -->
+    <section id="results-view" class="app-view">
+      <div class="results-header">
+        <div>
+          <h2 class="hero-title" style="font-size: 2rem; margin-bottom: 0.25rem;">Date Extrase prin AI</h2>
+          <p class="hero-description" style="font-size: 1rem; margin-bottom: 0; text-align: left;">Verificați informațiile detectate. Puteți edita orice câmp direct în cardurile de mai jos.</p>
+        </div>
+        <div class="results-actions">
+          <button class="btn btn-secondary" id="back-to-upload">Înapoi la Încărcare</button>
+          <button class="btn btn-primary" id="validate-results-btn">Continuați la Previzualizare <i data-lucide="arrow-right"></i></button>
+        </div>
+      </div>
+
+      <div class="results-grid">
+        <!-- Main Form Column -->
+        <div class="results-main-column">
+          <!-- Summary bar -->
+          <div class="card summary-banner">
+            <div class="summary-banner-icon"><i data-lucide="scale"></i></div>
+            <div class="summary-banner-content">
+              <h3>Litigiu Comercial Identificat</h3>
+              <p>Reclamantul solicită pârâtului plata serviciilor prestate în baza facturilor scadente și neachitate. Valoarea debitului se încadrează în limita legală de 50.000 RON.</p>
+            </div>
+          </div>
+
+          <!-- Claimant vs Defendant -->
+          <div class="party-grid">
+            <!-- CLAIMANT CARD -->
+            <div class="card">
+              <h3 class="card-title"><i data-lucide="user" style="color: var(--primary);"></i> Reclamant (Creditor)</h3>
+              <p class="card-subtitle">Datele firmei sau persoanei care solicită plata.</p>
+              
+              <div class="editable-field-group" id="claimant-name-group">
+                <label class="editable-label">Denumire / Nume <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-claimant-name" value="">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+
+              <div class="editable-field-group" id="claimant-cui-group">
+                <label class="editable-label">CUI / CNP <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-claimant-cui" value="">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+
+              <div class="editable-field-group" id="claimant-reg-group">
+                <label class="editable-label">Nr. Reg. Comerțului <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-claimant-reg" value="">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+
+              <div class="editable-field-group" id="claimant-iban-group">
+                <label class="editable-label">IBAN <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-claimant-iban" value="">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+
+              <div class="editable-field-group" id="claimant-address-group">
+                <label class="editable-label">Adresă / Sediu <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-claimant-address" value="">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+
+              <div class="editable-field-group" id="claimant-phone-group">
+                <label class="editable-label">Telefon <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-claimant-phone" value="" placeholder="Ex: 0770253465">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+
+              <div class="editable-field-group" id="claimant-email-group">
+                <label class="editable-label">E-mail <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-claimant-email" value="" placeholder="Ex: contact@firma.ro">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+
+              <div class="editable-field-group" id="claimant-fax-group">
+                <label class="editable-label">Fax <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-claimant-fax" value="" placeholder="Ex: 0256123456">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+
+              <div class="editable-field-group" id="claimant-representative-group">
+                <label class="editable-label">Reprezentant <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-claimant-representative" value="" placeholder="Ex: Ion Popescu, administrator">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- DEFENDANT CARD -->
+            <div class="card">
+              <h3 class="card-title"><i data-lucide="user-x" style="color: var(--danger);"></i> Pârât (Debitor)</h3>
+              <p class="card-subtitle">Datele firmei sau persoanei care datorează bani.</p>
+              
+              <div class="editable-field-group" id="defendant-name-group">
+                <label class="editable-label">Denumire / Nume <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-defendant-name" value="">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+
+              <div class="editable-field-group" id="defendant-cui-group">
+                <label class="editable-label">CUI / CNP <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-defendant-cui" value="">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+
+              <div class="editable-field-group" id="defendant-reg-group">
+                <label class="editable-label">Nr. Reg. Comerțului <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-defendant-reg" value="">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+
+              <div class="editable-field-group" id="defendant-address-group">
+                <label class="editable-label">Adresă / Sediu <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-defendant-address" value="" placeholder="Nedetectat. Completați manual sau în pasul următor.">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+
+              <div class="editable-field-group" id="defendant-phone-group">
+                <label class="editable-label">Telefon <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-defendant-phone" value="" placeholder="Ex: 0720123456">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+
+              <div class="editable-field-group" id="defendant-email-group">
+                <label class="editable-label">E-mail <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-defendant-email" value="" placeholder="Ex: office@parat.ro">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+
+              <div class="editable-field-group" id="defendant-fax-group">
+                <label class="editable-label">Fax <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-defendant-fax" value="" placeholder="Ex: 0256654321">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+
+              <div class="editable-field-group" id="defendant-representative-group">
+                <label class="editable-label">Reprezentant <span class="edited-tag">Editat</span></label>
+                <div class="editable-input-wrapper">
+                  <input type="text" class="editable-input" id="val-defendant-representative" value="" placeholder="Ex: Maria Ionescu, administrator">
+                  <i data-lucide="edit-3" class="editable-input-icon"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Claims & Timeline Card -->
+          <div class="card">
+            <h3 class="card-title"><i data-lucide="clock" style="color: var(--accent);"></i> Cronologia Evenimentelor Importante</h3>
+            <p class="card-subtitle">Succesiunea de date extrasă din contract, facturi și avize.</p>
+            <div class="timeline-list" id="results-timeline-list">
+              <!-- Dynamic timeline entries -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Column -->
+        <div class="results-sidebar-column">
+          <!-- Amounts Card -->
+          <div class="card">
+            <h3 class="card-title"><i data-lucide="banknote" style="color: var(--success);"></i> Valoarea Pretențiilor</h3>
+            <p class="card-subtitle">Debit principal și accesorii calculate.</p>
+            
+            <div class="amount-display">
+              <span id="val-total-display">0</span> <span style="font-size: 1.5rem; color: var(--primary); font-weight: 800;">RON</span>
+            </div>
+
+            <div class="editable-field-group">
+              <label class="editable-label">Debit Principal (Restant)</label>
+              <div class="editable-input-wrapper">
+                <input type="text" class="editable-input" id="val-principal-amount" value="">
+                <i data-lucide="edit-3" class="editable-input-icon"></i>
+              </div>
+            </div>
+
+            <div class="editable-field-group">
+              <label class="editable-label">Dobânzi / Penalități calculate</label>
+              <div class="editable-input-wrapper">
+                <input type="text" class="editable-input" id="val-penalties-amount" value="">
+                <i data-lucide="edit-3" class="editable-input-icon"></i>
+              </div>
+            </div>
+
+            <div class="editable-field-group">
+              <label class="editable-label">Taxă Timbrată Estimată</label>
+              <div class="editable-input-wrapper" style="opacity: 0.85;">
+                <input type="text" class="editable-input" id="val-stamp-tax" value="" readonly style="background: var(--border-color); cursor: not-allowed;">
+                <i data-lucide="lock" class="editable-input-icon"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Claim Details Card -->
+          <div class="card">
+            <h3 class="card-title"><i data-lucide="file-text" style="color: var(--accent);"></i> Detalii Cerere</h3>
+            <p class="card-subtitle">Informații suplimentare pentru formularul oficial.</p>
+
+            <div class="editable-field-group">
+              <label class="editable-label">Obiectul Cererii <span class="edited-tag">Editat</span></label>
+              <div class="editable-input-wrapper">
+                <input type="text" class="editable-input" id="val-claim-subject" value="" placeholder="Ex: Pretenții">
+                <i data-lucide="edit-3" class="editable-input-icon"></i>
+              </div>
+            </div>
+
+            <div class="editable-field-group">
+              <label class="editable-label">Rată Dobândă Contractuală <span class="edited-tag">Editat</span></label>
+              <div class="editable-input-wrapper">
+                <input type="text" class="editable-input" id="val-claim-interest-rate" value="" placeholder="Ex: 0.5% pe zi">
+                <i data-lucide="edit-3" class="editable-input-icon"></i>
+              </div>
+            </div>
+
+            <div class="editable-field-group">
+              <label class="editable-label">Dobânda Curge De La <span class="edited-tag">Editat</span></label>
+              <div class="editable-input-wrapper">
+                <input type="text" class="editable-input" id="val-claim-interest-start-date" value="" placeholder="Ex: 06.01.2026">
+                <i data-lucide="edit-3" class="editable-input-icon"></i>
+              </div>
+            </div>
+
+            <div class="editable-field-group">
+              <label class="editable-label">Cheltuieli de Judecată <span class="edited-tag">Editat</span></label>
+              <div class="editable-input-wrapper">
+                <input type="text" class="editable-input" id="val-claim-court-costs" value="" placeholder="Ex: Taxă de timbru achitată: 50,00 lei">
+                <i data-lucide="edit-3" class="editable-input-icon"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Missing Information Alert Card (Dynamic) -->
+          <div class="card missing-indicator-card" id="missing-alert-card">
+            <h3 class="card-title" style="color: var(--warning);"><i data-lucide="alert-triangle"></i> Informații Lipsă</h3>
+            <p class="card-subtitle">Următoarele câmpuri sunt obligatorii pentru legalitate dar lipsesc din documente:</p>
+            <div class="missing-fields-list" id="missing-fields-list-container">
+              <!-- Dynamic lists of missing inputs -->
+            </div>
+          </div>
+
+          <!-- Evidence Matched Card -->
+          <div class="card">
+            <h3 class="card-title"><i data-lucide="folder-check" style="color: var(--success);"></i> Probe Detectate</h3>
+            <p class="card-subtitle">Documente asociate ce vor fi folosite în instanță.</p>
+            <div class="evidence-list" id="detected-evidence-list">
+              <!-- Dynamic evidence elements -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: MISSING INFORMATION FORM -->
+    <section id="missing-view" class="app-view">
+      <div class="form-container card">
+        <div class="form-header">
+          <div class="badge-pill" style="margin-bottom: 1rem; background: var(--warning-light); color: var(--warning); border-color: rgba(245, 158, 11, 0.2);">
+            <i data-lucide="alert-triangle"></i> Solicitare Date Obligatorii
+          </div>
+          <h2>Finalizare Formular Legal</h2>
+          <p style="color: var(--text-muted);">AI-ul nu a putut extrage cu certitudine 100% toate datele obligatorii din fișierele încărcate. Vă rugăm să le completați mai jos.</p>
+        </div>
+
+        <div class="form-grid" id="missing-inputs-form-container">
+          <!-- Dynamic form inputs based on what is missing -->
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-secondary" id="back-to-results">
+            <i data-lucide="arrow-left"></i> Înapoi la Date Extrase
+          </button>
+          <button class="btn btn-primary" id="submit-missing-btn">
+            Generează Previzualizare Cerere <i data-lucide="check"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: PREVIEW PAGE -->
+    <section id="preview-view" class="app-view">
+      <div class="results-header">
+        <div>
+          <h2 class="hero-title" style="font-size: 2rem; margin-bottom: 0.25rem;">Previzualizare Cerere Tipizată</h2>
+          <p class="hero-description" style="font-size: 1rem; margin-bottom: 0; text-align: left;">Iată forma finală a formularului. Puteți da click direct pe textul marcat cu albastru pentru a face modificări de ultim moment.</p>
+        </div>
+        <div class="results-actions">
+          <button class="btn btn-secondary" id="back-to-form">Înapoi</button>
+          <button class="btn btn-primary" id="goto-download-btn">Aprobă și Mergi la Descărcare <i data-lucide="arrow-right"></i></button>
+        </div>
+      </div>
+
+      <div class="preview-layout">
+        <!-- Interactive paper sheet -->
+        <div class="viewer-pane">
+          <div class="viewer-header">
+            <div class="viewer-tabs">
+              <button class="viewer-tab active">FORMULAR DE CERERE (A)</button>
+              <button class="viewer-tab" id="tab-annex-btn">ANEXA (Probe)</button>
+            </div>
+            <div class="viewer-meta">
+              <i data-lucide="info" style="width: 14px; height: 14px;"></i> Editare inline activată
+            </div>
+          </div>
+          
+          <div class="document-sheet" id="document-viewer-content" contenteditable="false">
+            <!-- Simulated Romanian Legal complaint "Formularul A" -->
+          </div>
+        </div>
+
+        <!-- Sidebar Quick Statistics -->
+        <div class="actions-pane">
+          <div class="quick-meta-box">
+            <h4 style="margin-bottom: 1rem; font-family: var(--font-display); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">Sumar Dosar</h4>
+            <div class="meta-row">
+              <span class="meta-row-label">Tip Procedură</span>
+              <span class="meta-row-value" style="color: var(--primary);">Valoare Redusă</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-row-label">Instanța Sesizată</span>
+              <span class="meta-row-value" id="meta-court">Judecătoria Sector 1</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-row-label">Debit Restant</span>
+              <span class="meta-row-value" id="meta-principal">12.500 RON</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-row-label">Accesorii</span>
+              <span class="meta-row-value" id="meta-penalties">345 RON</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-row-label">Taxă Timbrată</span>
+              <span class="meta-row-value" id="meta-tax">200 RON</span>
+            </div>
+          </div>
+
+          <div class="card" style="padding: 1.5rem;">
+            <h4 class="card-title" style="font-size: 1rem; margin-bottom: 0.5rem;"><i data-lucide="printer" style="color: var(--primary);"></i> Opțiuni Descărcare Rapidă</h4>
+            <p class="card-subtitle" style="font-size: 0.8rem; margin-bottom: 1rem;">Exportați direct în formatul dorit fără a mai parcurge restul pașilor.</p>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+              <button class="btn btn-primary btn-sm direct-download-docx">
+                <i data-lucide="file-text"></i> Export DOCX
+              </button>
+              <button class="btn btn-secondary btn-sm direct-download-pdf" style="border-color: var(--danger); color: var(--danger);">
+                <i data-lucide="file-type-2"></i> Export PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: DOWNLOAD PAGE -->
+    <section id="download-view" class="app-view">
+      <div class="download-container card">
+        <div class="success-illustration">
+          <i data-lucide="check-circle-2"></i>
+        </div>
+        <h2 class="download-title">Cerere Finalizată cu Succes!</h2>
+        <p class="download-desc">Formularul dumneavoastră "Cerere de Valoare Redusă" a fost generat și formatat conform standardelor legale. Descărcați fișierele de mai jos.</p>
+
+        <div class="download-options-grid">
+          <!-- DOCX -->
+          <div class="download-option-card" id="download-docx-btn">
+            <div class="download-option-icon">
+              <i data-lucide="file-text"></i>
+            </div>
+            <h3>Descarcă format Word</h3>
+            <p>Recomandat (.docx) — permite editarea ulterioară în Microsoft Word sau Google Docs.</p>
+            <span class="btn btn-primary btn-sm">Download DOCX</span>
+          </div>
+
+          <!-- PDF -->
+          <div class="download-option-card pdf" id="download-pdf-btn">
+            <div class="download-option-icon">
+              <i data-lucide="file-type-2"></i>
+            </div>
+            <h3>Descarcă format PDF</h3>
+            <p>Recomandat (.pdf) — gata de tipărit sau semnat digital pentru depunerea electronică.</p>
+            <span class="btn btn-secondary btn-sm" style="border-color: var(--danger); color: var(--danger);">Download PDF</span>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 2rem; display: flex; justify-content: center; gap: 1.5rem;">
+          <button class="btn btn-secondary" id="restart-flow-btn">
+            <i data-lucide="refresh-cw"></i> Inițiază un Caz Nou
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-content">
+      <div>
+        <strong>CasePilot</strong> — Tehnologie în sprijinul justiției.
+      </div>
+      <div>
+        Acesta este un prototip demonstrativ (MVP). Nu stocăm documente și nu oferim consultanță juridică autorizată.
+      </div>
+      <div>
+        &copy; 2026 CasePilot. Toate drepturile rezervate.
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toast-wrapper"></div>
+
+  <!-- ============================
+       DOCUMENT VALIDATION MODAL
+  ============================== -->
+  <div class="modal-overlay" id="validation-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="display:none;">
+    <div class="modal-box">
+      <!-- Header -->
+      <div class="modal-header">
+        <div class="modal-icon-wrap danger">
+          <i data-lucide="file-warning"></i>
+        </div>
+        <div>
+          <h3 class="modal-title" id="modal-title">Documente Necorespunzătoare</h3>
+          <p class="modal-subtitle">Unele fișiere nu par a fi documente juridice relevante.</p>
+        </div>
+      </div>
+
+      <!-- Problem file list -->
+      <div class="modal-body">
+        <p class="modal-description">
+          CasePilot a detectat că urmă­toa­rele fișiere <strong>nu conțin semne tipice</strong> de documente juridice (contracte, facturi, somații). Analiza lor ar putea produce rezultate incomplete sau incorecte.
+        </p>
+        <div id="modal-flagged-list" class="modal-flagged-list">
+          <!-- Injected dynamically -->
+        </div>
+        <div class="modal-hint">
+          <i data-lucide="lightbulb"></i>
+          <span>Documente recomandate: <strong>contracte</strong>, <strong>facturi fiscale</strong>, <strong>somații de plată</strong>, sau <strong>procese verbale</strong>.</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="modal-remove-flagged-btn">
+          <i data-lucide="trash-2"></i> Elimină documentele marcate
+        </button>
+        <button class="btn btn-primary" id="modal-continue-btn">
+          Continuă oricum <i data-lucide="arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI INSUFFICIENT DATA MODAL -->
+  <div class="modal-overlay" id="insufficient-modal" role="dialog" aria-modal="true" aria-labelledby="insufficient-modal-title" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-icon-wrap warning">
+          <i data-lucide="search-x"></i>
+        </div>
+        <div>
+          <h3 class="modal-title" id="insufficient-modal-title">Date Insuficiente Detectate</h3>
+          <p class="modal-subtitle">AI-ul nu a putut extrage informații esențiale.</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p class="modal-description">
+          Analiza documentelor a returnat date <strong>insuficiente sau incomplete</strong> pentru a genera o cerere legală validă. Este posibil ca documentele să nu fie în format text lizibil (ex: imagini scanate fără OCR, PDF protejat la copiere).
+        </p>
+        <ul class="modal-checklist">
+          <li><i data-lucide="check"></i> Asigurați-vă că PDF-urile nu sunt protejate la copiere</li>
+          <li><i data-lucide="check"></i> Imaginile (JPG/PNG) trebuie să fie clare, cu text lizibil</li>
+          <li><i data-lucide="check"></i> Fișierele DOCX trebuie să conțină text, nu imagini inserate</li>
+        </ul>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="insufficient-back-btn">
+          <i data-lucide="arrow-left"></i> Reîncarcă alte documente
+        </button>
+        <button class="btn btn-primary" id="insufficient-continue-btn">
+          Continuă cu date parțiale <i data-lucide="arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- API CONFIGURATION MODAL -->
+  <div class="modal-overlay" id="api-settings-modal" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-icon-wrap" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">
+          <i data-lucide="key"></i>
+        </div>
+        <div>
+          <h3 class="modal-title">Configurare Chei API Engine</h3>
+          <p class="modal-subtitle">Conectați motorul CVR Engine API oficial (api1.e-just.ro) sau Google Gemini API.</p>
+        </div>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 1rem;">
+        <div class="editable-field-group">
+          <label class="input-label">Cheie CVR Engine API (e-just.ro) <span>⚡ Recomandat</span></label>
+          <input type="text" class="text-input" id="cvr-key-input" placeholder="Lipiți cheia API CVR furnizată (X-Api-Key)">
+          <span style="font-size: 11px; color: var(--text-muted);">API oficial dedicat pentru Cereri de Valoare Redusă (`https://api1.e-just.ro/v1`).</span>
+        </div>
+        <div class="editable-field-group">
+          <label class="input-label">Cheie Google Gemini API (Fallback AI)</label>
+          <input type="text" class="text-input" id="gemini-key-input" placeholder="Lipiți cheia Gemini (AIzaSy...)">
+          <span style="font-size: 11px; color: var(--text-muted);">Folosit ca rezervă dacă nu este configurat CVR Engine API.</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="api-settings-cancel-btn">Anulează</button>
+        <button class="btn btn-primary" id="api-settings-save-btn">Salvează Setările <i data-lucide="check"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPA JAVASCRIPT STATE CONTROLLER -->
+  <script src="main.js"></script>
+</body>
+</html>
